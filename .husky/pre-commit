@@ -1,0 +1,15 @@
+# Fast, staged-scoped validation. Anything slower than a few seconds belongs
+
+# in CI, not here - a hook people are tempted to --no-verify past is worse
+
+# than no hook at all.
+
+# 1. Lint + format check, staged files only.
+
+pnpm exec biome check --staged --no-errors-on-unmatched
+
+# 2. Typecheck, limited to packages touched by this commit and their dependents.
+
+# Turbo caches this, so repeat commits are near-instant.
+
+pnpm turbo run typecheck --filter=...[HEAD]

@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # needed for turbo's --filter=...[HEAD^1] change detection
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Fail fast, cheapest checks first.
+      - name: Typecheck (changed packages + dependents only)
+        run: pnpm turbo run typecheck --filter=...[origin/main]
+
+      - name: Lint (changed packages + dependents only)
+        run: pnpm turbo run lint --filter=...[origin/main]
+
+      - name: Unit tests (changed packages + dependents only)
+        run: pnpm turbo run test:unit --filter=...[origin/main]
+
+      - name: Build (changed packages + dependents only)
+        run: pnpm turbo run build --filter=...[origin/main]

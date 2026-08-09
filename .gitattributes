@@ -1,0 +1,19 @@
+# Normalise line endings so the repo does not show every file as modified
+# when checked out on Windows. Text is stored as LF in the object database.
+* text=auto eol=lf
+
+# Binary assets - never touch these
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.db binary
+*.zst binary
+
+# Generated files - collapse in diffs and exclude from language stats
+pnpm-lock.yaml -diff linguist-generated
+packages/proto/generated/** linguist-generated
+**/routeTree.gen.ts linguist-generated
